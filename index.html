@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nusantara EduQuest - Game Belajar & Duel 1v1 Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --secondary: #0ea5e9;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --bg-main: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 50%, #fef3c7 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Header & Player Status Bar */
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.35rem;
+      font-weight: 900;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+    }
+
+    .brand-title h1 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.1;
+    }
+
+    .brand-title span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .player-hud {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      background: #f8fafc;
+      padding: 0.45rem 0.85rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .avatar-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #e0e7ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      border: 2px solid var(--primary);
+    }
+
+    .hud-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 130px;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .rank-pill {
+      background: linear-gradient(90deg, #f59e0b, #d97706);
+      color: white;
+      font-size: 0.68rem;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .exp-bar-wrap {
+      margin-top: 0.25rem;
+      width: 100%;
+    }
+
+    .exp-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .exp-track {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .exp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      max-width: 1100px;
+      width: 100%;
+      margin: 1rem auto 0;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.75);
+      border: 2px solid transparent;
+      padding: 0.7rem 0.5rem;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .nav-btn:hover {
+      background: white;
+      color: var(--primary);
+    }
+
+    .nav-btn.active {
+      background: white;
+      color: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.12);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 1rem auto 2.5rem;
+      padding: 0 1rem;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      margin-bottom: 1.25rem;
+    }
+
+    .section-header {
+      margin-bottom: 1.25rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 0.2rem;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+
+    .topic-card {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 1.15rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 10px 20px rgba(79, 70, 229, 0.1);
+    }
+
+    .topic-icon {
+      font-size: 2rem;
+      width: 48px;
+      height: 48px;
+      background: white;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .topic-card h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .topic-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.2rem 0.6rem;
+      border-radius: 8px;
+      background: #e0e7ff;
+      color: var(--primary-dark);
+      width: fit-content;
+    }
+
+    .badge-no-img {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-online {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    /* Filter Pills */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-chip {
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: white;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* Controls & Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: #f8fafc;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: white;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 0.75rem 1.25rem;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--secondary), #0284c7);
+      color: white;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), #059669);
+      color: white;
+    }
+
+    .btn-outline {
+      background: white;
+      border: 2px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Duel Lobby Styles */
+    .duel-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .room-code-box {
+      background: #f1f5f9;
+      border: 2px dashed var(--primary);
+      border-radius: 16px;
+      padding: 1rem;
+      text-align: center;
+      margin: 1rem 0;
+    }
+
+    .room-code-value {
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--primary-dark);
+      font-family: monospace;
+    }
+
+    .server-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      margin-bottom: 1rem;
+    }
+
+    /* Quiz Arena */
+    .arena-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+
+    .timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #fef2f2;
+      color: var(--danger);
+      border: 2px solid #fecaca;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .timer-pill.safe {
+      background: #ecfdf5;
+      color: var(--success);
+      border-color: #a7f3d0;
+    }
+
+    .duel-scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0.75rem;
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      color: white;
+      padding: 1rem;
+      border-radius: 16px;
+      margin-bottom: 1.25rem;
+    }
+
+    .duel-player {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .duel-player.right {
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .vs-badge {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 900;
+      padding: 0.3rem 0.65rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    .question-box {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .option-btn {
+      background: white;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+      text-align: left;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eef2ff;
+    }
+
+    .option-btn.correct {
+      background: #d1fae5;
+      border-color: var(--success);
+      color: #065f46;
+    }
+
+    .option-btn.wrong {
+      background: #fee2e2;
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+
+    .option-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Avatar Selector */
+    .avatar-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.35rem;
+    }
+
+    .avatar-choice {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .avatar-choice.selected {
+      border-color: var(--primary);
+      background: #e0e7ff;
+      transform: scale(1.08);
+    }
+
+    /* Toast Notification */
+    #toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 340px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: white;
+      padding: 0.85rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      animation: slideIn 0.25s ease;
+    }
+
+    .toast.exp {
+      background: linear-gradient(135deg, #059669, #10b981);
+    }
+
+    .toast.rankup {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #0f172a;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Rank Table */
+    .rank-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .rank-item {
+      padding: 0.85rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .rank-item.unlocked {
+      border-color: var(--success);
+      background: #ecfdf5;
+    }
+
+    @media (max-width: 640px) {
+      .nav-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .question-text {
+        font-size: 1.05rem;
+      }
+      .duel-scoreboard {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .duel-player, .duel-player.right {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header & HUD -->
+  <header>
+    <div class="header-inner">
+      <div class="brand" onclick="switchTab('explore')">
+        <div class="brand-icon">🎓</div>
+        <div class="brand-title">
+          <h1>Nusantara EduQuest</h1>
+          <span>Penjelajahan Ilmu &amp; Duel 1v1 Online</span>
+        </div>
+      </div>
+
+      <div class="player-hud">
+        <div class="avatar-badge" id="hud-avatar">🦁</div>
+        <div class="hud-info">
+          <div class="hud-top">
+            <span id="hud-name">Siswa Penjelajah</span>
+            <span class="rank-pill" id="hud-rank">Pemula</span>
+          </div>
+          <div class="exp-bar-wrap">
+            <div class="exp-text">
+              <span id="hud-level">Level 1 • Kelas 4 SD</span>
+              <span id="hud-exp">0 / 1000 EXP</span>
+            </div>
+            <div class="exp-track">
+              <div class="exp-fill" id="hud-exp-bar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="nav-tabs" aria-label="Menu Utama">
+    <button class="nav-btn active" data-tab="explore" onclick="switchTab('explore')">🗺️ Jelajah Pelajaran</button>
+    <button class="nav-btn" data-tab="tebak" onclick="switchTab('tebak')">🧠 Mode Tebak-Tebakan</button>
+    <button class="nav-btn" data-tab="duel" onclick="switchTab('duel')">⚔️ Duel 1vs1 Online</button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">👤 Profil &amp; Peringkat</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- 1. JELAJAH PELAJARAN (KELAS 1-6 & FISIKA-BIOLOGI) -->
+    <section id="view-explore" class="view-section active">
+      <div class="card">
+        <div class="section-header">
+          <h2>🗺️ Penjelajahan Mata Pelajaran (Kelas 1–6 &amp; Sains)</h2>
+          <p>Pilih jenjang kelas atau bidang sains. Setiap jawaban benar memberi <strong>+50 EXP</strong> untuk menaikkan level &amp; peringkat!</p>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: 1rem;">
+          <div class="form-group">
+            <label for="explore-timer">⏱️ Atur Waktu per Soal (Detik)</label>
+            <input type="number" id="explore-timer" min="5" max="120" value="15" />
+          </div>
+          <div class="form-group">
+            <label for="explore-count">📝 Jumlah Soal Penjelajahan</label>
+            <select id="explore-count">
+              <option value="5">5 Soal (Cepat)</option>
+              <option value="8" selected>8 Soal (Standar)</option>
+              <option value="10">10 Soal (Tantangan)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-bar" id="grade-filters">
+          <button class="filter-chip active" onclick="filterExplore('all', this)">Semua Pelajaran</button>
+          <button class="filter-chip" onclick="filterExplore('sd12', this)">Kelas 1–2 SD</button>
+          <button class="filter-chip" onclick="filterExplore('sd34', this)">Kelas 3–4 SD</button>
+          <button class="filter-chip" onclick="filterExplore('sd56', this)">Kelas 5–6 SD</button>
+          <button class="filter-chip" onclick="filterExplore('fisbio', this)">Fisika &amp; Biologi</button>
+        </div>
+
+        <div class="grid-cards" id="explore-grid"></div>
+      </div>
+    </section>
+
+    <!-- 2. MODE TEBAK-TEBAKAN TANPA GAMBAR -->
+    <section id="view-tebak" class="view-section">
+      <div class="card">
+        <div class="section-header">
+          <h2>🧠 Permainan Tebak-Tebakan (Murni Petunjuk Teks Tanpa Gambar)</h2>
+          <p>Uji imajinasi dan pengetahuanmu! Setelah memilih kategori, soal hanya menampilkan <strong>petunjuk deskripsi tanpa gambar</strong>.</p>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: 1.25rem;">
+          <div class="form-group">
+            <label for="tebak-timer">⏱️ Atur Timer Permainan (Detik / Soal)</label>
+            <input type="number" id="tebak-timer" min="5" max="120" value="12" />
+          </div>
+          <div class="form-group">
+            <label for="tebak-count">🎯 Jumlah Ronde Tebakan</label>
+            <select id="tebak-count">
+              <option value="5">5 Ronde</option>
+              <option value="8" selected>8 Ronde</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-cards" id="tebak-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. DUEL 1VS1 ONLINE DENGAN KODE ROOM (FIREBASE REALTIME) -->
+    <section id="view-duel" class="view-section">
+      <div class="card">
+        <div class="section-header">
+          <div class="server-indicator" id="firebase-status-badge">🟢 Server Online: game-edukasi-nida</div>
+          <h2>⚔️ Arena Duel 1vs1 Online (Lintas HP / Perangkat)</h2>
+          <p>Buat kode room (contoh: <code>sd-12443</code>), atur jenis permainan &amp; timer per detik, lalu kirim kode ke temanmu untuk langsung berduel secara real-time!</p>
+        </div>
+
+        <div class="duel-split">
+          <!-- Buat Room -->
+          <div style="background: #f8fafc; padding: 1.25rem; border-radius: 16px; border: 2px solid var(--border);">
+            <h3 style="font-weight: 900; margin-bottom: 0.75rem;">🏠 Buat Room Duel Online</h3>
+
+            <div class="form-group" style="margin-bottom: 0.75rem;">
+              <label for="duel-mode-select">🎮 Pilih Jenis Permainan / Pelajaran</label>
+              <select id="duel-mode-select">
+                <optgroup label="Permainan Tebak-Tebakan (Tanpa Gambar)">
+                  <option value="tebak_buah">Tebak Nama-Nama Buah</option>
+                  <option value="tebak_hewan">Tebak Nama-Nama Hewan</option>
+                  <option value="tebak_sayur">Tebak Nama-Nama Sayuran</option>
+                  <option value="tebak_antonim">Tebak Lawan Kata (Antonim)</option>
+                  <option value="tebak_matematika">Tebak Matematika</option>
+                  <option value="tebak_inggris">Tebak Bahasa Inggris</option>
+                </optgroup>
+                <optgroup label="Mata Pelajaran Sekolah">
+                  <option value="sd_semua">Semua Pelajaran SD (Kelas 1–6)</option>
+                  <option value="fisika">Sains: Fisika</option>
+                  <option value="biologi">Sains: Biologi</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0.75rem;">
+              <label for="duel-timer-input">⏱️ Atur Timer per Soal (Detik)</label>
+              <input type="number" id="duel-timer-input" min="5" max="90" value="10" />
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%;" onclick="createDuelRoom()">✨ Buat Kode Room Online</button>
+
+            <div id="created-room-panel" style="display: none; margin-top: 1rem;">
+              <div class="room-code-box">
+                <div style="font-size: 0.8rem; font-weight: 800; color: var(--text-muted);">KODE ROOM ONLINE KAMU:</div>
+                <div class="room-code-value" id="generated-room-code">sd-12443</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;" id="room-status-text">
+                  ⏳ Menunggu teman memasukkan kode ini di HP/perangkatnya...
+                </div>
+              </div>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <button class="btn btn-outline" style="flex: 1;" onclick="copyRoomCode()">📋 Salin Kode</button>
+                <button class="btn btn-success" style="flex: 1;" onclick="startDuelAsHost()">🚀 Mulai Lawan Bot</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gabung Room -->
+          <div style="background: #f8fafc; padding: 1.25rem; border-radius: 16px; border: 2px solid var(--border); display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <h3 style="font-weight: 900; margin-bottom: 0.75rem;">🔑 Gabung Room Teman</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                Ketik kode room yang dibuat temanmu (misalnya <strong>sd-12443</strong>). Pengaturan soal dan timer akan otomatis mengikuti pembuat room!
+              </p>
+
+              <div class="form-group" style="margin-bottom: 1rem;">
+                <label for="join-code-input">Masukkan Kode Room</label>
+                <input type="text" id="join-code-input" placeholder="Contoh: sd-12443" style="text-transform: lowercase;" />
+              </div>
+
+              <div class="form-group" style="margin-bottom: 1rem;">
+                <label for="join-fallback-mode">Mode Cadangan (Jika Kode Tidak Ditemukan):</label>
+                <select id="join-fallback-mode">
+                  <option value="tebak_matematika">Tebak Matematika</option>
+                  <option value="tebak_buah">Tebak Nama-Nama Buah</option>
+                  <option value="tebak_hewan">Tebak Nama-Nama Hewan</option>
+                  <option value="tebak_sayur">Tebak Nama-Nama Sayuran</option>
+                  <option value="tebak_antonim">Tebak Lawan Kata</option>
+                  <option value="tebak_inggris">Tebak Bahasa Inggris</option>
+                  <option value="fisika">Fisika</option>
+                  <option value="biologi">Biologi</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="btn btn-secondary" style="width: 100%;" id="btn-join-room" onclick="joinDuelRoom()">⚔️ Gabung &amp; Duel 1vs1</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PROFIL & PERINGKAT STATUS -->
+    <section id="view-profile" class="view-section">
+      <div class="card">
+        <div class="section-header">
+          <h2>👤 Pengaturan Profil &amp; Peringkat Status</h2>
+          <p>Ubah nama, kelas, dan ikon profilmu. Kumpulkan kelipatan <strong>1000 EXP</strong> (+50 EXP per jawaban benar) untuk naik level dan peringkat!</p>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="profile-name-input">Nama Pemain</label>
+            <input type="text" id="profile-name-input" maxlength="24" placeholder="Masukkan namamu..." />
+          </div>
+
+          <div class="form-group">
+            <label for="profile-class-select">Pilih Kelas / Tingkatan</label>
+            <select id="profile-class-select">
+              <option value="Kelas 1 SD">Kelas 1 SD</option>
+              <option value="Kelas 2 SD">Kelas 2 SD</option>
+              <option value="Kelas 3 SD">Kelas 3 SD</option>
+              <option value="Kelas 4 SD">Kelas 4 SD</option>
+              <option value="Kelas 5 SD">Kelas 5 SD</option>
+              <option value="Kelas 6 SD">Kelas 6 SD</option>
+              <option value="Kelas Fisika & Biologi">Kelas Fisika &amp; Biologi</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 1rem;">
+          <label>Pilih Karakter Profil</label>
+          <div class="avatar-grid" id="avatar-selector"></div>
+        </div>
+
+        <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="saveProfile()">💾 Simpan Profil</button>
+          <button class="btn btn-outline" onclick="resetProgress()">🔄 Reset EXP ke 0</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2>🏆 Jenjang Peringkat Status (Setiap 1000 EXP)</h2>
+          <p>Total EXP kamu saat ini: <strong id="profile-total-exp">0 EXP</strong> (Level <strong id="profile-level-num">1</strong>)</p>
+        </div>
+        <div class="rank-list" id="rank-ladder"></div>
+      </div>
+    </section>
+
+    <!-- 5. ARENA KUIS & DUEL (ACTIVE GAMEPLAY) -->
+    <section id="view-arena" class="view-section">
+      <div class="card">
+        <div class="arena-topbar">
+          <div>
+            <span class="badge-tag" id="arena-category-badge">Kategori</span>
+            <h3 id="arena-title" style="font-weight: 900; margin-top: 0.25rem;">Judul Permainan</h3>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <div class="timer-pill safe" id="arena-timer-box">⏱️ <span id="arena-timer-val">15</span>d</div>
+            <button class="btn btn-outline" style="padding: 0.45rem 0.85rem; font-size: 0.85rem;" onclick="exitArena()">✖ Keluar</button>
+          </div>
+        </div>
+
+        <!-- Duel Scoreboard (Only visible in Duel Mode) -->
+        <div class="duel-scoreboard" id="duel-scoreboard" style="display: none;">
+          <div class="duel-player">
+            <div class="avatar-badge" id="duel-p1-avatar">🦁</div>
+            <div>
+              <div style="font-weight: 900; font-size: 0.95rem;" id="duel-p1-name">Kamu</div>
+              <div style="font-size: 0.8rem; color: #a5b4fc;">Skor: <strong id="duel-p1-score">0</strong></div>
+            </div>
+          </div>
+          <div class="vs-badge" id="duel-room-tag">VS • sd-12443</div>
+          <div class="duel-player right">
+            <div>
+              <div style="font-weight: 900; font-size: 0.95rem;" id="duel-p2-name">Lawan</div>
+              <div style="font-size: 0.8rem; color: #fca5a5;">Skor: <strong id="duel-p2-score">0</strong></div>
+            </div>
+            <div class="avatar-badge" id="duel-p2-avatar" style="border-color: var(--danger);">🐯</div>
+          </div>
+        </div>
+
+        <!-- Question Container -->
+        <div id="arena-gameplay">
+          <div class="question-box">
+            <div class="question-meta">
+              <span id="question-progress">Soal 1 dari 8</span>
+              <span id="question-reward">+50 EXP jika benar</span>
+            </div>
+            <div class="question-text" id="question-text">Memuat soal...</div>
+          </div>
+
+          <div class="options-grid" id="options-container"></div>
+        </div>
+
+        <!-- Result Summary -->
+        <div id="arena-result" style="display: none; text-align: center; padding: 1.5rem 0.5rem;">
+          <div style="font-size: 3.5rem; margin-bottom: 0.5rem;" id="result-emoji">🎉</div>
+          <h2 style="font-size: 1.6rem; font-weight: 900;" id="result-heading">Selesai!</h2>
+          <p style="color: var(--text-muted); margin: 0.5rem 0 1.25rem; font-size: 1rem;" id="result-summary">
+            Ringkasan hasil permainan
+          </p>
+          <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="replayCurrentGame()">🔄 Main Lagi</button>
+            <button class="btn btn-outline" onclick="exitArena()">🏠 Kembali ke Menu</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast-container"></div>
+
+  <!-- Firebase SDK (Compat for Single-File HTML) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // ==========================================
+    // 0. KONFIGURASI FIREBASE PROJECT: game-edukasi-nida
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDCqT-RJbIjwk44FD17d3SJruKCSBXdiVw",
+      authDomain: "game-edukasi-nida.firebaseapp.com",
+      databaseURL: "https://game-edukasi-nida-default-rtdb.firebaseio.com",
+      projectId: "game-edukasi-nida",
+      storageBucket: "game-edukasi-nida.firebasestorage.app",
+      messagingSenderId: "367162253064",
+      appId: "1:367162253064:web:d3402425708843258c96bd",
+      measurementId: "G-V0C1T4Y8J7"
+    };
+
+    let firebaseDb = null;
+    let activeRoomRef = null;
+
+    try {
+      if (window.firebase) {
+        firebase.initializeApp(firebaseConfig);
+        firebaseDb = firebase.database();
+      }
+    } catch (err) {
+      console.warn("Firebase init fallback:", err);
+    }
+
+    // ==========================================
+    // 1. DATA PROFIL, EXP & PERINGKAT STATUS
+    // ==========================================
+    const RANKS = [
+      { minExp: 0, title: "Penjelajah Pemula", icon: "🌱" },
+      { minExp: 1000, title: "Pelajar Teladan", icon: "📘" },
+      { minExp: 2000, title: "Bintang Kelas", icon: "⭐" },
+      { minExp: 3000, title: "Juara Olimpiade", icon: "🏅" },
+      { minExp: 4000, title: "Profesor Muda", icon: "🎓" },
+      { minExp: 5000, title: "Legenda Ilmu", icon: "👑" }
+    ];
+
+    const AVATARS = ["🦁", "🐯", "🐼", "🦊", "🐨", "🦉", "🚀", "🧠", "⚡", "🌟", "🤖", "🦄"];
+
+    let player = {
+      name: "Siswa Penjelajah",
+      studentClass: "Kelas 4 SD",
+      avatar: "🦁",
+      exp: 0
+    };
+
+    function loadPlayer() {
+      try {
+        const saved = localStorage.getItem("eduquest_player_v1");
+        if (saved) {
+          player = { ...player, ...JSON.parse(saved) };
+        }
+      } catch (e) {}
+      updateHUD();
+    }
+
+    function savePlayerToStorage() {
+      try {
+        localStorage.setItem("eduquest_player_v1", JSON.stringify(player));
+      } catch (e) {}
+    }
+
+    function getLevelAndRank(exp) {
+      const level = Math.floor(exp / 1000) + 1;
+      const expInLevel = exp % 1000;
+      let currentRank = RANKS[0];
+      for (let i = 0; i < RANKS.length; i++) {
+        if (exp >= RANKS[i].minExp) {
+          currentRank = RANKS[i];
+        }
+      }
+      return { level, expInLevel, currentRank };
+    }
+
+    function addExp(amount) {
+      const before = getLevelAndRank(player.exp);
+      player.exp += amount;
+      const after = getLevelAndRank(player.exp);
+      savePlayerToStorage();
+      updateHUD();
+
+      showToast(`+${amount} EXP didapatkan!`, "exp");
+      if (after.level > before.level) {
+        setTimeout(() => {
+          showToast(`🎊 NAIK PERINGKAT! Level ${after.level} (${after.currentRank.title})`, "rankup");
+        }, 450);
+      }
+    }
+
+    function updateHUD() {
+      const { level, expInLevel, currentRank } = getLevelAndRank(player.exp);
+      document.getElementById("hud-avatar").textContent = player.avatar;
+      document.getElementById("hud-name").textContent = player.name;
+      document.getElementById("hud-rank").textContent = `${currentRank.icon} ${currentRank.title}`;
+      document.getElementById("hud-level").textContent = `Level ${level} • ${player.studentClass}`;
+      document.getElementById("hud-exp").textContent = `${expInLevel} / 1000 EXP (Total: ${player.exp})`;
+      document.getElementById("hud-exp-bar").style.width = `${(expInLevel / 1000) * 100}%`;
+
+      const nameInput = document.getElementById("profile-name-input");
+      if (nameInput) nameInput.value = player.name;
+      const classSelect = document.getElementById("profile-class-select");
+      if (classSelect) classSelect.value = player.studentClass;
+      const totalExpEl = document.getElementById("profile-total-exp");
+      if (totalExpEl) totalExpEl.textContent = `${player.exp} EXP`;
+      const lvlNumEl = document.getElementById("profile-level-num");
+      if (lvlNumEl) lvlNumEl.textContent = level;
+
+      renderAvatarChoices();
+      renderRankLadder();
+    }
+
+    function renderAvatarChoices() {
+      const container = document.getElementById("avatar-selector");
+      if (!container) return;
+      container.innerHTML = AVATARS.map(av => `
+        <button type="button" class="avatar-choice ${player.avatar === av ? 'selected' : ''}" onclick="selectAvatar('${av}')">
+          ${av}
+        </button>
+      `).join("");
+    }
+
+    function selectAvatar(av) {
+      player.avatar = av;
+      renderAvatarChoices();
+    }
+
+    function saveProfile() {
+      const newName = document.getElementById("profile-name-input").value.trim();
+      const newClass = document.getElementById("profile-class-select").value;
+      if (newName) player.name = newName;
+      player.studentClass = newClass;
+      savePlayerToStorage();
+      updateHUD();
+      showToast("✅ Profil berhasil disimpan!");
+    }
+
+    function resetProgress() {
+      player.exp = 0;
+      savePlayerToStorage();
+      updateHUD();
+      showToast("🔄 EXP berhasil direset ke 0.");
+    }
+
+    function renderRankLadder() {
+      const container = document.getElementById("rank-ladder");
+      if (!container) return;
+      container.innerHTML = RANKS.map((r, idx) => {
+        const unlocked = player.exp >= r.minExp;
+        return `
+          <div class="rank-item ${unlocked ? 'unlocked' : ''}">
+            <div style="font-size: 1.4rem;">${r.icon}</div>
+            <div style="font-weight: 900; font-size: 0.92rem; margin-top: 0.25rem;">${r.title}</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">
+              Level ${idx + 1} • ${r.minExp} EXP
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ==========================================
+    // 2. BANK SOAL LENGKAP (KELAS 1-6, FISIKA-BIOLOGI, TEBAK TANPA GAMBAR)
+    // ==========================================
+    const QUESTION_BANK = {
+      kelas1: [
+        { q: "Berapakah hasil dari 7 + 8?", opts: ["14", "15", "16", "13"], a: 1 },
+        { q: "Lambang sila pertama Pancasila adalah...", opts: ["Rantai", "Bintang", "Pohon Beringin", "Padi dan Kapas"], a: 1 },
+        { q: "Bagian tubuh yang digunakan untuk mendengar suara adalah...", opts: ["Hidung", "Telinga", "Mata", "Kulit"], a: 1 },
+        { q: "Huruf vokal dalam kata 'BUKU' adalah...", opts: ["B dan K", "U", "B dan U", "K"], a: 1 },
+        { q: "18 dikurangi 6 sama dengan...", opts: ["11", "12", "13", "14"], a: 1 },
+        { q: "Matahari terbit di sebelah...", opts: ["Barat", "Timur", "Utara", "Selatan"], a: 1 }
+      ],
+      kelas2: [
+        { q: "Perkalian 4 × 5 sama artinya dengan...", opts: ["4 + 5", "5 + 5 + 5 + 5", "4 + 4 + 4", "5 × 5"], a: 1 },
+        { q: "Benda berikut yang termasuk benda cair adalah...", opts: ["Batu", "Minyak goreng", "Pensil", "Udara"], a: 1 },
+        { q: "Kalimat tanya selalu diakhiri dengan tanda baca...", opts: ["Titik (.)", "Koma (,)", "Tanya (?)", "Seru (!)"], a: 2 },
+        { q: "1 meter sama dengan berapa sentimeter (cm)?", opts: ["10 cm", "100 cm", "1.000 cm", "50 cm"], a: 1 },
+        { q: "Hewan yang hidup di dua alam (darat dan air) disebut...", opts: ["Mamalia", "Amfibi", "Reptil", "Unggas"], a: 1 },
+        { q: "Bunyi sila ketiga Pancasila adalah...", opts: ["Kemanusiaan yang adil dan beradab", "Persatuan Indonesia", "Ketuhanan Yang Maha Esa", "Keadilan sosial"], a: 1 }
+      ],
+      kelas3: [
+        { q: "Perubahan wujud benda dari cair menjadi gas disebut...", opts: ["Membeku", "Menguap", "Mencair", "Menyublim"], a: 1 },
+        { q: "Pecahan yang senilai dengan 1/2 adalah...", opts: ["2/4", "1/3", "3/4", "2/3"], a: 0 },
+        { q: "Arah mata angin di antara Utara dan Timur adalah...", opts: ["Tenggara", "Timur Laut", "Barat Daya", "Barat Laut"], a: 1 },
+        { q: "Proses tumbuhan membuat makanannya sendiri dengan bantuan cahaya matahari disebut...", opts: ["Respirasi", "Fotosintesis", "Adaptasi", "Metamorfosis"], a: 1 },
+        { q: "Hasil dari 125 + 275 adalah...", opts: ["390", "400", "410", "300"], a: 1 },
+        { q: "Sinonim dari kata 'rajin' adalah...", opts: ["Malas", "Giat", "Lambat", "Lelah"], a: 1 }
+      ],
+      kelas4: [
+        { q: "Gaya yang menyebabkan buah jatuh dari pohon ke tanah adalah...", opts: ["Gaya gesek", "Gaya gravitasi", "Gaya magnet", "Gaya pegas"], a: 1 },
+        { q: "Keliling persegi yang memiliki panjang sisi 9 cm adalah...", opts: ["18 cm", "36 cm", "81 cm", "27 cm"], a: 1 },
+        { q: "Sumber energi panas terbesar bagi bumi adalah...", opts: ["Bulan", "Matahari", "Listrik", "Batu bara"], a: 1 },
+        { q: "Rumah adat Gadang berasal dari provinsi...", opts: ["Sumatera Barat", "Jawa Tengah", "Sulawesi Selatan", "Bali"], a: 0 },
+        { q: "Sudut yang besarnya tepat 90 derajat disebut sudut...", opts: ["Lancip", "Siku-siku", "Tumpul", "Lurus"], a: 1 },
+        { q: "Alat pernapasan utama pada ikan adalah...", opts: ["Paru-paru", "Insang", "Trakea", "Kulit"], a: 1 }
+      ],
+      kelas5: [
+        { q: "Organ tubuh manusia yang berfungsi memompa darah ke seluruh tubuh adalah...", opts: ["Paru-paru", "Jantung", "Hati", "Ginjal"], a: 1 },
+        { q: "Volume kubus dengan panjang rusuk 5 cm adalah...", opts: ["25 cm³", "125 cm³", "150 cm³", "75 cm³"], a: 1 },
+        { q: "Peristiwa perpindahan panas tanpa melalui zat perantara disebut...", opts: ["Konduksi", "Konveksi", "Radiasi", "Isolasi"], a: 2 },
+        { q: "Negara di Asia Tenggara yang tidak pernah dijajah oleh bangsa Eropa adalah...", opts: ["Malaysia", "Thailand", "Vietnam", "Filipina"], a: 1 },
+        { q: "Interaksi antara dua makhluk hidup yang saling menguntungkan disebut simbiosis...", opts: ["Parasitisme", "Mutualisme", "Komensalisme", "Amensalisme"], a: 1 },
+        { q: "Hasil dari 3/4 + 1/2 adalah...", opts: ["4/6", "5/4", "1/4", "3/2"], a: 1 }
+      ],
+      kelas6: [
+        { q: "Planet terbesar dalam tata surya kita adalah...", opts: ["Saturnus", "Jupiter", "Uranus", "Neptunus"], a: 1 },
+        { q: "Teks Proklamasi Kemerdekaan Indonesia diketik oleh...", opts: ["Ir. Soekarno", "Sayuti Melik", "Moh. Hatta", "Ahmad Soebardjo"], a: 1 },
+        { q: "Luas lingkaran dengan jari-jari 7 cm (π = 22/7) adalah...", opts: ["44 cm²", "154 cm²", "22 cm²", "49 cm²"], a: 1 },
+        { q: "Perkembangbiakan tumbuhan secara tidak kawin disebut...", opts: ["Generatif", "Vegetatif", "Penyerbukan", "Pembuahan"], a: 1 },
+        { q: "Revolusi Bumi mengelilingi Matahari mengakibatkan terjadinya...", opts: ["Siang dan malam", "Pergantian musim", "Gerak semu harian matahari", "Perbedaan waktu"], a: 1 },
+        { q: "Hasil dari -15 + 24 adalah...", opts: ["-9", "9", "39", "-39"], a: 1 }
+      ],
+      fisika: [
+        { q: "Satuan Internasional (SI) untuk gaya adalah...", opts: ["Joule", "Newton", "Watt", "Pascal"], a: 1 },
+        { q: "Bunyi Hukum I Newton dikenal juga sebagai hukum...", opts: ["Aksi-Reaksi", "Kelembaman (Inersia)", "Gravitasi Universal", "Kekekalan Energi"], a: 1 },
+        { q: "Sebuah mobil menempuh jarak 120 km dalam waktu 2 jam. Kecepatan rata-ratanya adalah...", opts: ["40 km/jam", "60 km/jam", "80 km/jam", "240 km/jam"], a: 1 },
+        { q: "Perubahan energi yang terjadi pada setrika listrik adalah...", opts: ["Listrik menjadi gerak", "Listrik menjadi panas", "Kimia menjadi panas", "Panas menjadi listrik"], a: 1 },
+        { q: "Alat yang digunakan untuk mengukur kuat arus listrik adalah...", opts: ["Voltmeter", "Amperemeter", "Ohmmeter", "Barometer"], a: 1 },
+        { q: "Cahaya merambat paling cepat di ruang...", opts: ["Air", "Kaca", "Hampa udara (vakum)", "Udara dingin"], a: 2 }
+      ],
+      biologi: [
+        { q: "Organel sel yang berfungsi sebagai tempat respirasi seluler dan penghasil energi (ATP) adalah...", opts: ["Ribosom", "Mitokondria", "Lisosom", "Vakuola"], a: 1 },
+        { q: "Jaringan pada tumbuhan yang berfungsi mengangkut air dan mineral dari akar ke daun adalah...", opts: ["Floem", "Xilem", "Kambium", "Epidermis"], a: 1 },
+        { q: "Enzim pada air liur yang berfungsi mengubah amilum menjadi maltosa adalah...", opts: ["Pepsin", "Ptialin (Amilase)", "Lipase", "Tripsin"], a: 1 },
+        { q: "Bagian mata yang berfungsi mengatur banyak sedikitnya cahaya yang masuk adalah...", opts: ["Retina", "Iris / Pupil", "Kornea", "Sklera"], a: 1 },
+        { q: "Sistem klasifikasi makhluk hidup lima kingdom dikemukakan oleh...", opts: ["Carolus Linnaeus", "Robert H. Whittaker", "Charles Darwin", "Gregor Mendel"], a: 1 },
+        { q: "Sel darah putih yang berperan dalam sistem kekebalan tubuh disebut...", opts: ["Eritrosit", "Leukosit", "Trombosit", "Plasma"], a: 1 }
+      ],
+      tebak_buah: [
+        { q: "PETUNJUK: Aku berkulit hijau bergaris gelap, bagian dalamku berwarna merah cerah, berair banyak, dan berbiji kecil hitam. Buah apakah aku?", opts: ["Melon", "Semangka", "Pepaya", "Jambu Biji"], a: 1 },
+        { q: "PETUNJUK: Kulitku penuh duri tajam, aromaku sangat menyengat khas, dan daging buahku berwarna kuning lembut dijuluki Raja Buah. Siapakah aku?", opts: ["Nangka", "Durian", "Sirsak", "Nanas"], a: 1 },
+        { q: "PETUNJUK: Aku berwarna kuning saat matang, tumbuh bertandan, tidak berbiji, dan menjadi makanan favorit monyet. Buah apakah aku?", opts: ["Mangga", "Pisang", "Jeruk", "Belimbing"], a: 1 },
+        { q: "PETUNJUK: Jika dipotong melintang, bentukku menyerupai bintang bersudut lima. Rasaku manis sedikit asam dan kaya air. Buah apakah aku?", opts: ["Belimbing", "Apel", "Pir", "Salak"], a: 0 },
+        { q: "PETUNJUK: Kulitku bersisik cokelat seperti kulit ular, dagingku putih gading renyah dengan biji cokelat keras di tengahnya. Buah apakah aku?", opts: ["Manggis", "Salak", "Kelengkeng", "Duku"], a: 1 },
+        { q: "PETUNJUK: Kulitku berwarna ungu tua dengan mahkota hijau di atasnya, daging buahku putih beruas-ruas manis dan dijuluki Ratu Buah. Siapakah aku?", opts: ["Anggur", "Manggis", "Rambutan", "Leci"], a: 1 }
+      ],
+      tebak_hewan: [
+        { q: "PETUNJUK: Aku mamalia darat terbesar, memiliki belalai panjang untuk mengambil makanan dan telinga lebar. Hewan apakah aku?", opts: ["Badak", "Gajah", "Kuda Nil", "Jerapah"], a: 1 },
+        { q: "PETUNJUK: Aku memiliki leher sangat panjang sehingga mampu memakan daun di pucuk pohon tinggi, dan tubuhku bercorak cokelat. Siapakah aku?", opts: ["Zebra", "Jerapah", "Unta", "Rusa"], a: 1 },
+        { q: "PETUNJUK: Aku bisa mengubah warna kulitku sesuai lingkungan untuk berkamuflase dan lidahku panjang lengket untuk menangkap serangga. Hewan apakah aku?", opts: ["Cicak", "Bunglon", "Komodo", "Katak"], a: 1 },
+        { q: "PETUNJUK: Aku hewan malam yang tidur terbalik di siang hari dan menggunakan gelombang suara (ekolokasi) untuk terbang di kegelapan. Siapakah aku?", opts: ["Burung Hantu", "Kelelawar", "Tupai", "Musang"], a: 1 },
+        { q: "PETUNJUK: Aku reptil purba raksasa yang hanya hidup alami di pulau-pulau Nusa Tenggara Timur, Indonesia. Hewan apakah aku?", opts: ["Buaya Muara", "Komodo", "Biawak", "Iguana"], a: 1 },
+        { q: "PETUNJUK: Aku hidup di padang gurun, memiliki punuk di punggung untuk menyimpan cadangan lemak, dan tahan tidak minum berhari-hari. Siapakah aku?", opts: ["Kuda", "Unta", "Llama", "Domba"], a: 1 }
+      ],
+      tebak_sayur: [
+        { q: "PETUNJUK: Aku tumbuh di dalam tanah, berwarna oranye cerah, bentukku memanjang meruncing, dan kaya vitamin A untuk kesehatan mata. Sayur apakah aku?", opts: ["Kentang", "Wortel", "Lobak", "Ubi Ungu"], a: 1 },
+        { q: "PETUNJUK: Aku berlapis-lapis seperti kelopak, warnaku putih atau ungu, dan sering membuat mata perih saat diiris di dapur. Sayur apakah aku?", opts: ["Kubis", "Bawang Merah", "Sawi Putih", "Seledri"], a: 1 },
+        { q: "PETUNJUK: Bentukku menyerupai pohon mini berwarna hijau tua dengan kepala berbunga rapat dan kaya serat. Sayur apakah aku?", opts: ["Kangkung", "Brokoli", "Bayam", "Buncis"], a: 1 },
+        { q: "PETUNJUK: Aku berdaun hijau, terkenal sebagai sumber zat besi yang membuat tubuh kuat dalam cerita kartun pelaut. Sayur apakah aku?", opts: ["Selada", "Bayam", "Daun Singkong", "Kemangi"], a: 1 },
+        { q: "PETUNJUK: Kulitku berwarna ungu mengilap (atau hijau), bentukku lonjong, dan teksturnya lembut saat dimasak balado. Sayur apakah aku?", opts: ["Timun", "Terong", "Labu Siam", "Pare"], a: 1 },
+        { q: "PETUNJUK: Permukaan kulitku bergelombang tidak rata, warnaku hijau, dan rasaku terkenal sangat pahit namun menyehatkan. Sayur apakah aku?", opts: ["Oyong", "Pare (Peria)", "Zucchini", "Kacang Panjang"], a: 1 }
+      ],
+      tebak_antonim: [
+        { q: "Tebak Lawan Kata (Antonim) dari kata: OPTIMIS", opts: ["Percaya diri", "Pesimis", "Semangat", "Yakin"], a: 1 },
+        { q: "Tebak Lawan Kata (Antonim) dari kata: HEMAT", opts: ["Irit", "Boros", "Cermat", "Kaya"], a: 1 },
+        { q: "Tebak Lawan Kata (Antonim) dari kata: CURAM", opts: ["Terjal", "Landai", "Tinggi", "Dalam"], a: 1 },
+        { q: "Tebak Lawan Kata (Antonim) dari kata: ABADI", opts: ["Kekal", "Fana (Sementara)", "Lama", "Panjang"], a: 1 },
+        { q: "Tebak Lawan Kata (Antonim) dari kata: MAYA", opts: ["Semu", "Nyata", "Khayal", "Bayangan"], a: 1 },
+        { q: "Tebak Lawan Kata (Antonim) dari kata: LONGGAR", opts: ["Lebar", "Sempit", "Luas", "Besar"], a: 1 }
+      ],
+      tebak_matematika: [
+        { q: "TEBAK ANGKA: Aku adalah bilangan prima genap satu-satunya di dunia. Angka berapakah aku?", opts: ["0", "2", "4", "1"], a: 1 },
+        { q: "TEBAK HITUNGAN: Jika 3 ekor kucing menangkap 3 ekor tikus dalam 3 menit, berapa menit waktu 1 kucing menangkap 1 tikus?", opts: ["1 menit", "3 menit", "9 menit", "6 menit"], a: 1 },
+        { q: "TEBAK POLA: Lanjutkan deret angka berikut: 2, 4, 8, 16, ...", opts: ["24", "32", "20", "30"], a: 1 },
+        { q: "TEBAK ANGKA: Aku adalah bilangan dua digit. Jika dikalikan 5 hasilnya 75. Berapakah aku?", opts: ["12", "15", "25", "18"], a: 1 },
+        { q: "TEBAK BANGUN: Aku bangun datar dengan 4 sisi sama panjang, tetapi sudut-sudutku bukan siku-siku. Bangun apakah aku?", opts: ["Persegi", "Belah Ketupat", "Trapesium", "Layang-layang"], a: 1 },
+        { q: "TEBAK HITUNGAN: Berapakah hasil dari (15 × 2) + (40 ÷ 4)?", opts: ["35", "40", "45", "50"], a: 1 }
+      ],
+      tebak_inggris: [
+        { q: "TEBAK BAHASA INGGRIS: Apa arti dari kata 'BUTTERFLY' dalam bahasa Indonesia?", opts: ["Capung", "Kupu-kupu", "Lebah", "Belalang"], a: 1 },
+        { q: "TEBAK BAHASA INGGRIS: Bahasa Inggris dari 'Perpustakaan' adalah...", opts: ["Laboratory", "Library", "Bookstore", "Classroom"], a: 1 },
+        { q: "TEBAK BAHASA INGGRIS: 'I am hungry, I want to eat.' Kata 'hungry' artinya...", opts: ["Haus", "Lapar", "Mengantuk", "Marah"], a: 1 },
+        { q: "TEBAK BAHASA INGGRIS: Hewan 'SHARK' dalam bahasa Indonesia adalah...", opts: ["Paus", "Hiu", "Lumba-lumba", "Pari"], a: 1 },
+        { q: "TEBAK BAHASA INGGRIS: Lawan kata dari 'EXPENSIVE' (mahal) dalam bahasa Inggris adalah...", opts: ["Big", "Cheap", "Fast", "Heavy"], a: 1 },
+        { q: "TEBAK BAHASA INGGRIS: Hari setelah 'Wednesday' dalam bahasa Inggris adalah...", opts: ["Tuesday", "Thursday", "Friday", "Monday"], a: 1 }
+      ]
+    };
+
+    const EXPLORE_TOPICS = [
+      { id: "kelas1", group: "sd12", icon: "1️⃣", title: "Pelajaran Kelas 1 SD", desc: "Berhitung dasar, huruf, pancasila, dan pengenalan anggota tubuh." },
+      { id: "kelas2", group: "sd12", icon: "2️⃣", title: "Pelajaran Kelas 2 SD", desc: "Perkalian dasar, wujud benda, tanda baca, dan satuan panjang." },
+      { id: "kelas3", group: "sd34", icon: "3️⃣", title: "Pelajaran Kelas 3 SD", desc: "Perubahan wujud, pecahan senilai, fotosintesis, dan arah mata angin." },
+      { id: "kelas4", group: "sd34", icon: "4️⃣", title: "Pelajaran Kelas 4 SD", desc: "Gaya gravitasi, keliling bangun datar, energi panas, dan budaya." },
+      { id: "kelas5", group: "sd56", icon: "5️⃣", title: "Pelajaran Kelas 5 SD", desc: "Organ peredaran darah, volume kubus, perpindahan kalor, dan simbiosis." },
+      { id: "kelas6", group: "sd56", icon: "6️⃣", title: "Pelajaran Kelas 6 SD", desc: "Tata surya, proklamasi, luas lingkaran, dan revolusi bumi." },
+      { id: "fisika", group: "fisbio", icon: "⚡", title: "Penjelajahan Fisika", desc: "Gaya, hukum Newton, kecepatan, listrik, dan pengukuran." },
+      { id: "biologi", group: "fisbio", icon: "🧬", title: "Penjelajahan Biologi", desc: "Sel & organel, jaringan tumbuhan, sistem pencernaan, dan klasifikasi." }
+    ];
+
+    const TEBAK_TOPICS = [
+      { id: "tebak_buah", icon: "🍉", title: "Tebak Nama-Nama Buah", desc: "Tebak jenis buah dari ciri kulit, warna, aroma, dan rasanya tanpa gambar." },
+      { id: "tebak_hewan", icon: "🐘", title: "Tebak Nama-Nama Hewan", desc: "Tebak nama satwa dari petunjuk habitat, ukuran, dan keunikannya tanpa gambar." },
+      { id: "tebak_sayur", icon: "🥕", title: "Tebak Nama-Nama Sayuran", desc: "Tebak jenis sayuran bergizi dari bentuk, warna, dan manfaatnya tanpa gambar." },
+      { id: "tebak_antonim", icon: "🔄", title: "Tebak Lawan Kata", desc: "Temukan kebalikan makna kata (antonim) bahasa Indonesia dengan cepat." },
+      { id: "tebak_matematika", icon: "🔢", title: "Tebak Matematika", desc: "Pecahkan teka-teki angka, pola bilangan, dan logika hitung cepat." },
+      { id: "tebak_inggris", icon: "🇬🇧", title: "Tebak Bahasa Inggris", desc: "Tebak terjemahan kosakata dan makna kalimat bahasa Inggris." }
+    ];
+
+    // ==========================================
+    // 3. RENDER MENU PENJELAJAHAN & TEBAK
+    // ==========================================
+    function renderExploreGrid(filter = "all") {
+      const grid = document.getElementById("explore-grid");
+      const filtered = filter === "all" ? EXPLORE_TOPICS : EXPLORE_TOPICS.filter(t => t.group === filter);
+      grid.innerHTML = filtered.map(item => `
+        <div class="topic-card" onclick="startExploreGame('${item.id}', '${item.title}')">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="topic-icon">${item.icon}</div>
+            <span class="badge-tag">+50 EXP / Soal</span>
+          </div>
+          <div>
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+          </div>
+          <button class="btn btn-primary" style="width: 100%; padding: 0.55rem; font-size: 0.85rem;">Mulai Jelajah →</button>
+        </div>
+      `).join("");
+    }
+
+    function filterExplore(group, btn) {
+      document.querySelectorAll("#grade-filters .filter-chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderExploreGrid(group);
+    }
+
+    function renderTebakGrid() {
+      const grid = document.getElementById("tebak-grid");
+      grid.innerHTML = TEBAK_TOPICS.map(item => `
+        <div class="topic-card" onclick="startTebakGame('${item.id}', '${item.title}')">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="topic-icon">${item.icon}</div>
+            <span class="badge-tag badge-no-img">Tanpa Gambar</span>
+          </div>
+          <div>
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+          </div>
+          <button class="btn btn-secondary" style="width: 100%; padding: 0.55rem; font-size: 0.85rem;">Main Tebak-Tebakan →</button>
+        </div>
+      `).join("");
+    }
+
+    // ==========================================
+    // 4. LOGIKA DUEL 1VS1 ONLINE (FIREBASE REALTIME DATABASE)
+    // ==========================================
+    let currentRoomCode = "";
+    let playerRole = "host"; // 'host' atau 'guest'
+    const BOT_OPPONENTS = [
+      { name: "Raka (Kelas 5 SD)", avatar: "🐯" },
+      { name: "Nadia (Kelas 6 SD)", avatar: "🐼" },
+      { name: "Dimas (Tim Fisika)", avatar: "🚀" },
+      { name: "Salsa (Kelas 4 SD)", avatar: "🦊" },
+      { name: "Bima (Juara Biologi)", avatar: "🦉" }
+    ];
+
+    function generateRandomCode() {
+      const num = Math.floor(10000 + Math.random() * 90000);
+      return `sd-${num}`;
+    }
+
+    function detachRoomListener() {
+      if (activeRoomRef) {
+        try {
+          activeRoomRef.off();
+        } catch (e) {}
+        activeRoomRef = null;
+      }
+    }
+
+    function createDuelRoom() {
+      detachRoomListener();
+      const code = generateRandomCode();
+      const mode = document.getElementById("duel-mode-select").value;
+      const timerSec = Math.max(5, Math.min(90, parseInt(document.getElementById("duel-timer-input").value, 10) || 10));
+      const selectedQuestions = getQuestionsForCategory(mode, 6);
+
+      currentRoomCode = code;
+      playerRole = "host";
+      document.getElementById("generated-room-code").textContent = code;
+      document.getElementById("created-room-panel").style.display = "block";
+      document.getElementById("room-status-text").textContent = "⏳ Membuat room di server online...";
+
+      const roomData = {
+        code,
+        mode,
+        timerSec,
+        status: "waiting",
+        questions: selectedQuestions,
+        host: {
+          name: player.name,
+          avatar: player.avatar,
+          score: 0
+        },
+        guest: null,
+        createdAt: Date.now()
+      };
+
+      // Simpan ke localStorage sebagai cadangan
+      try {
+        localStorage.setItem(`eduquest_room_${code}`, JSON.stringify(roomData));
+      } catch (e) {}
+
+      if (firebaseDb) {
+        activeRoomRef = firebaseDb.ref(`rooms/${code}`);
+        activeRoomRef.set(roomData)
+          .then(() => {
+            document.getElementById("room-status-text").textContent = "✅ Room aktif online! Bagikan kode ini ke temanmu (otomatis mulai saat teman masuk).";
+            showToast(`🌐 Room online ${code} siap!`);
+          })
+          .catch((err) => {
+            console.warn("Firebase write error:", err);
+            document.getElementById("room-status-text").textContent = "⚠️ Pastikan Realtime Database di Firebase sudah diaktifkan (Test Mode).";
+          });
+
+        // Dengarkan perubahan room secara real-time
+        activeRoomRef.on("value", (snapshot) => {
+          const val = snapshot.val();
+          if (!val) return;
+
+          // Jika tamu baru saja bergabung saat host masih menunggu di lobi
+          if (val.status === "playing" && val.guest && !gameState.active && playerRole === "host") {
+            document.getElementById("room-status-text").textContent = `🎉 ${val.guest.name} bergabung! Memulai duel...`;
+            startDuelGame({
+              roomCode: code,
+              mode: val.mode,
+              timerSec: val.timerSec,
+              questions: val.questions || selectedQuestions,
+              opponentName: val.guest.name,
+              opponentAvatar: val.guest.avatar,
+              isOnlineSync: true,
+              role: "host"
+            });
+          }
+
+          // Sinkronisasi skor lawan selama pertandingan berlangsung
+          if (gameState.active && gameState.isDuel && gameState.isOnlineSync) {
+            const opponentData = playerRole === "host" ? val.guest : val.host;
+            if (opponentData && typeof opponentData.score === "number") {
+              gameState.p2Score = opponentData.score;
+              document.getElementById("duel-p2-score").textContent = gameState.p2Score;
+            }
+          }
+        });
+      } else {
+        document.getElementById("room-status-text").textContent = "Room lokal siap! Klik Mulai untuk bermain.";
+      }
+    }
+
+    function copyRoomCode() {
+      if (!currentRoomCode) return;
+      const tempInput = document.createElement("input");
+      tempInput.value = currentRoomCode;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        showToast(`📋 Kode "${currentRoomCode}" disalin!`);
+      } catch (e) {
+        showToast(`Kode room: ${currentRoomCode}`);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function startDuelAsHost() {
+      if (!currentRoomCode) return;
+      detachRoomListener();
+      const mode = document.getElementById("duel-mode-select").value;
+      const timerSec = Math.max(5, Math.min(90, parseInt(document.getElementById("duel-timer-input").value, 10) || 10));
+      const bot = BOT_OPPONENTS[Math.floor(Math.random() * BOT_OPPONENTS.length)];
+
+      startDuelGame({
+        roomCode: currentRoomCode,
+        mode,
+        timerSec,
+        questions: getQuestionsForCategory(mode, 6),
+        opponentName: bot.name,
+        opponentAvatar: bot.avatar,
+        isOnlineSync: false,
+        role: "host"
+      });
+    }
+
+    function joinDuelRoom() {
+      const rawCode = document.getElementById("join-code-input").value.trim().toLowerCase();
+      if (!rawCode) {
+        showToast("⚠️ Masukkan kode room terlebih dahulu (contoh: sd-12443).");
+        return;
+      }
+
+      const btnJoin = document.getElementById("btn-join-room");
+      btnJoin.disabled = true;
+      btnJoin.textContent = "⏳ Menghubungkan ke Room...";
+
+      if (firebaseDb) {
+        const roomRef = firebaseDb.ref(`rooms/${rawCode}`);
+        roomRef.once("value")
+          .then((snapshot) => {
+            btnJoin.disabled = false;
+            btnJoin.textContent = "⚔️ Gabung & Duel 1vs1";
+            const roomData = snapshot.val();
+
+            if (roomData && roomData.host) {
+              currentRoomCode = rawCode;
+              playerRole = "guest";
+              activeRoomRef = roomRef;
+
+              const guestInfo = {
+                name: player.name,
+                avatar: player.avatar,
+                score: 0
+              };
+
+              // Update status room menjadi playing agar host otomatis mulai bersama
+              roomRef.update({
+                status: "playing",
+                guest: guestInfo
+              });
+
+              // Dengarkan skor host secara real-time
+              activeRoomRef.on("value", (snap) => {
+                const updated = snap.val();
+                if (!updated) return;
+                if (gameState.active && gameState.isDuel && gameState.isOnlineSync && updated.host) {
+                  gameState.p2Score = updated.host.score || 0;
+                  document.getElementById("duel-p2-score").textContent = gameState.p2Score;
+                }
+              });
+
+              showToast(`🎉 Berhasil masuk room ${rawCode}!`);
+              startDuelGame({
+                roomCode: rawCode,
+                mode: roomData.mode,
+                timerSec: roomData.timerSec || 10,
+                questions: roomData.questions || getQuestionsForCategory(roomData.mode, 6),
+                opponentName: roomData.host.name,
+                opponentAvatar: roomData.host.avatar,
+                isOnlineSync: true,
+                role: "guest"
+              });
+            } else {
+              fallbackLocalOrBotJoin(rawCode);
+            }
+          })
+          .catch(() => {
+            btnJoin.disabled = false;
+            btnJoin.textContent = "⚔️ Gabung & Duel 1vs1";
+            fallbackLocalOrBotJoin(rawCode);
+          });
+      } else {
+        btnJoin.disabled = false;
+        btnJoin.textContent = "⚔️ Gabung & Duel 1vs1";
+        fallbackLocalOrBotJoin(rawCode);
+      }
+    }
+
+    function fallbackLocalOrBotJoin(rawCode) {
+      let localRoom = null;
+      try {
+        const stored = localStorage.getItem(`eduquest_room_${rawCode}`);
+        if (stored) localRoom = JSON.parse(stored);
+      } catch (e) {}
+
+      const fallbackMode = document.getElementById("join-fallback-mode").value;
+      const mode = localRoom ? localRoom.mode : fallbackMode;
+      const timerSec = localRoom ? localRoom.timerSec : 12;
+      const bot = BOT_OPPONENTS[Math.floor(Math.random() * BOT_OPPONENTS.length)];
+
+      showToast(`⚔️ Masuk arena ${rawCode} melawan ${localRoom ? localRoom.host.name : bot.name}!`);
+      startDuelGame({
+        roomCode: rawCode,
+        mode,
+        timerSec,
+        questions: localRoom && localRoom.questions ? localRoom.questions : getQuestionsForCategory(mode, 6),
+        opponentName: localRoom ? localRoom.host.name : bot.name,
+        opponentAvatar: localRoom ? localRoom.host.avatar : bot.avatar,
+        isOnlineSync: false,
+        role: "guest"
+      });
+    }
+
+    // ==========================================
+    // 5. MESIN KUIS, TIMER PER DETIK & ARENA
+    // ==========================================
+    let gameState = {
+      active: false,
+      isDuel: false,
+      isOnlineSync: false,
+      role: "host",
+      roomCode: "",
+      categoryKey: "",
+      title: "",
+      timerPerQuestion: 15,
+      timeLeft: 15,
+      timerInterval: null,
+      botTimeout: null,
+      questions: [],
+      currentIndex: 0,
+      p1Score: 0,
+      p2Score: 0,
+      correctCount: 0,
+      answered: false,
+      lastConfig: null
+    };
+
+    // Fisher-Yates: mengacak urutan elemen tanpa bias pengurutan acak.
+    function shuffleArray(items) {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      return items;
+    }
+
+    function getQuestionsForCategory(key, count = 6) {
+      let pool = [];
+      if (key === "sd_semua") {
+        pool = [
+          ...QUESTION_BANK.kelas1,
+          ...QUESTION_BANK.kelas2,
+          ...QUESTION_BANK.kelas3,
+          ...QUESTION_BANK.kelas4,
+          ...QUESTION_BANK.kelas5,
+          ...QUESTION_BANK.kelas6
+        ];
+      } else {
+        pool = [...(QUESTION_BANK[key] || QUESTION_BANK.kelas4)];
+      }
+
+      const selected = shuffleArray(pool).slice(0, Math.min(count, pool.length));
+
+      // Sebar kunci jawaban secara acak dan seimbang di A, B, C, D.
+      // Acak sekali saat paket soal dibuat agar urutan pada room duel
+      // tetap sama untuk host dan guest, termasuk saat dikirim via Firebase.
+      const positions = [];
+      for (let i = 0; i < selected.length; i += 4) {
+        positions.push(...shuffleArray([0, 1, 2, 3]).slice(0, selected.length - i));
+      }
+      shuffleArray(positions);
+
+      return selected.map((question, index) => {
+        const correctIndex = positions[index];
+        const correctOption = question.opts[question.a];
+        const options = shuffleArray(question.opts.filter((_, i) => i !== question.a));
+        options.splice(correctIndex, 0, correctOption);
+
+        // Buat salinan, jangan mengubah bank soal asli.
+        // Kunci jawaban mengikuti posisi baru dari opsi yang benar.
+        return { ...question, opts: options, a: correctIndex };
+      });
+    }
+
+    function getCategoryLabel(key) {
+      const map = {
+        kelas1: "Kelas 1 SD",
+        kelas2: "Kelas 2 SD",
+        kelas3: "Kelas 3 SD",
+        kelas4: "Kelas 4 SD",
+        kelas5: "Kelas 5 SD",
+        kelas6: "Kelas 6 SD",
+        fisika: "Fisika",
+        biologi: "Biologi",
+        sd_semua: "Semua Pelajaran SD (1–6)",
+        tebak_buah: "Tebak Nama-Nama Buah (Tanpa Gambar)",
+        tebak_hewan: "Tebak Nama-Nama Hewan (Tanpa Gambar)",
+        tebak_sayur: "Tebak Nama-Nama Sayuran (Tanpa Gambar)",
+        tebak_antonim: "Tebak Lawan Kata (Antonim)",
+        tebak_matematika: "Tebak Matematika",
+        tebak_inggris: "Tebak Bahasa Inggris"
+      };
+      return map[key] || key;
+    }
+
+    function startExploreGame(catKey, title) {
+      const timerSec = Math.max(5, Math.min(120, parseInt(document.getElementById("explore-timer").value, 10) || 15));
+      const count = parseInt(document.getElementById("explore-count").value, 10) || 6;
+
+      launchArena({
+        isDuel: false,
+        categoryKey: catKey,
+        title,
+        timerPerQuestion: timerSec,
+        count
+      });
+    }
+
+    function startTebakGame(catKey, title) {
+      const timerSec = Math.max(5, Math.min(120, parseInt(document.getElementById("tebak-timer").value, 10) || 12));
+      const count = parseInt(document.getElementById("tebak-count").value, 10) || 6;
+
+      launchArena({
+        isDuel: false,
+        categoryKey: catKey,
+        title: `${title} (Tanpa Gambar)`,
+        timerPerQuestion: timerSec,
+        count
+      });
+    }
+
+    function startDuelGame({ roomCode, mode, timerSec, questions, opponentName, opponentAvatar, isOnlineSync, role }) {
+      launchArena({
+        isDuel: true,
+        roomCode,
+        categoryKey: mode,
+        title: `Duel 1v1: ${getCategoryLabel(mode)}`,
+        timerPerQuestion: timerSec,
+        questions,
+        count: questions.length,
+        opponentName,
+        opponentAvatar,
+        isOnlineSync,
+        role
+      });
+    }
+
+    function launchArena(config) {
+      clearTimers();
+      gameState = {
+        active: true,
+        isDuel: config.isDuel,
+        isOnlineSync: config.isOnlineSync || false,
+        role: config.role || "host",
+        roomCode: config.roomCode || "",
+        categoryKey: config.categoryKey,
+        title: config.title,
+        timerPerQuestion: config.timerPerQuestion,
+        timeLeft: config.timerPerQuestion,
+        timerInterval: null,
+        botTimeout: null,
+        questions: config.questions || getQuestionsForCategory(config.categoryKey, config.count),
+        currentIndex: 0,
+        p1Score: 0,
+        p2Score: 0,
+        correctCount: 0,
+        answered: false,
+        lastConfig: config
+      };
+
+      document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+      document.getElementById("view-arena").classList.add("active");
+
+      document.getElementById("arena-category-badge").textContent = getCategoryLabel(config.categoryKey);
+      document.getElementById("arena-title").textContent = config.title;
+      document.getElementById("arena-gameplay").style.display = "block";
+      document.getElementById("arena-result").style.display = "none";
+
+      const scoreboard = document.getElementById("duel-scoreboard");
+      if (config.isDuel) {
+        scoreboard.style.display = "grid";
+        document.getElementById("duel-p1-avatar").textContent = player.avatar;
+        document.getElementById("duel-p1-name").textContent = `${player.name} (Kamu)`;
+        document.getElementById("duel-p1-score").textContent = "0";
+        document.getElementById("duel-p2-avatar").textContent = config.opponentAvatar || "🐯";
+        document.getElementById("duel-p2-name").textContent = config.opponentName || "Penantang Online";
+        document.getElementById("duel-p2-score").textContent = "0";
+        document.getElementById("duel-room-tag").textContent = `VS • ${config.roomCode}`;
+      } else {
+        scoreboard.style.display = "none";
+      }
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      clearTimers();
+      gameState.answered = false;
+      gameState.timeLeft = gameState.timerPerQuestion;
+
+      const qObj = gameState.questions[gameState.currentIndex];
+      document.getElementById("question-progress").textContent = `Soal ${gameState.currentIndex + 1} dari ${gameState.questions.length}`;
+      document.getElementById("question-text").textContent = qObj.q;
+
+      const letters = ["A", "B", "C", "D"];
+      const container = document.getElementById("options-container");
+      container.innerHTML = qObj.opts.map((opt, idx) => `
+        <button type="button" class="option-btn" id="opt-btn-${idx}" onclick="handleAnswer(${idx})">
+          <span class="option-letter">${letters[idx]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+
+      updateTimerDisplay();
+      startQuestionTimer();
+
+      // Simulasi bot hanya jika tidak terhubung dengan pemain manusia via Firebase
+      if (gameState.isDuel && !gameState.isOnlineSync) {
+        const delay = Math.min(
+          (gameState.timerPerQuestion - 1) * 1000,
+          Math.floor(2000 + Math.random() * Math.max(2000, (gameState.timerPerQuestion - 2) * 850))
+        );
+        gameState.botTimeout = setTimeout(() => {
+          if (!gameState.active) return;
+          const botRight = Math.random() < 0.7;
+          if (botRight) {
+            gameState.p2Score += 100;
+            document.getElementById("duel-p2-score").textContent = gameState.p2Score;
+          }
+        }, Math.max(1200, delay));
+      }
+    }
+
+    function startQuestionTimer() {
+      gameState.timerInterval = setInterval(() => {
+        gameState.timeLeft--;
+        updateTimerDisplay();
+
+        if (gameState.timeLeft <= 0) {
+          clearTimers();
+          if (!gameState.answered) {
+            handleTimeOut();
+          }
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const valEl = document.getElementById("arena-timer-val");
+      const boxEl = document.getElementById("arena-timer-box");
+      valEl.textContent = gameState.timeLeft;
+      if (gameState.timeLeft <= 3) {
+        boxEl.classList.remove("safe");
+      } else {
+        boxEl.classList.add("safe");
+      }
+    }
+
+    function handleAnswer(selectedIndex) {
+      if (gameState.answered) return;
+      gameState.answered = true;
+      clearTimers();
+
+      const qObj = gameState.questions[gameState.currentIndex];
+      const isCorrect = selectedIndex === qObj.a;
+
+      qObj.opts.forEach((_, idx) => {
+        const btn = document.getElementById(`opt-btn-${idx}`);
+        btn.disabled = true;
+        if (idx === qObj.a) btn.classList.add("correct");
+        else if (idx === selectedIndex && !isCorrect) btn.classList.add("wrong");
+      });
+
+      if (isCorrect) {
+        gameState.correctCount++;
+        gameState.p1Score += 100;
+        addExp(50);
+        if (gameState.isDuel) {
+          document.getElementById("duel-p1-score").textContent = gameState.p1Score;
+          // Kirim skor terbaru ke Firebase Realtime Database
+          if (gameState.isOnlineSync && firebaseDb && gameState.roomCode) {
+            const path = gameState.role === "host"
+              ? `rooms/${gameState.roomCode}/host/score`
+              : `rooms/${gameState.roomCode}/guest/score`;
+            firebaseDb.ref(path).set(gameState.p1Score).catch(() => {});
+          }
+        }
+      } else {
+        showToast("❌ Jawaban kurang tepat!");
+      }
+
+      setTimeout(nextStep, 1200);
+    }
+
+    function handleTimeOut() {
+      gameState.answered = true;
+      const qObj = gameState.questions[gameState.currentIndex];
+      qObj.opts.forEach((_, idx) => {
+        const btn = document.getElementById(`opt-btn-${idx}`);
+        btn.disabled = true;
+        if (idx === qObj.a) btn.classList.add("correct");
+      });
+      showToast("⏰ Waktu habis!");
+      setTimeout(nextStep, 1200);
+    }
+
+    function nextStep() {
+      if (!gameState.active) return;
+      gameState.currentIndex++;
+      if (gameState.currentIndex < gameState.questions.length) {
+        renderQuestion();
+      } else {
+        finishArena();
+      }
+    }
+
+    function finishArena() {
+      clearTimers();
+      gameState.active = false;
+      document.getElementById("arena-gameplay").style.display = "none";
+      document.getElementById("arena-result").style.display = "block";
+
+      const earnedExp = gameState.correctCount * 50;
+      const emojiEl = document.getElementById("result-emoji");
+      const headingEl = document.getElementById("result-heading");
+      const summaryEl = document.getElementById("result-summary");
+
+      if (gameState.isDuel) {
+        if (gameState.p1Score > gameState.p2Score) {
+          emojiEl.textContent = "🏆";
+          headingEl.textContent = "Kamu Menang Duel 1vs1!";
+          summaryEl.innerHTML = `Skor Akhir: <strong>${gameState.p1Score}</strong> vs <strong>${gameState.p2Score}</strong> • Jawaban Benar: <strong>${gameState.correctCount}/${gameState.questions.length}</strong> (+${earnedExp} EXP)`;
+        } else if (gameState.p1Score < gameState.p2Score) {
+          emojiEl.textContent = "💪";
+          headingEl.textContent = "Lawan Lebih Unggul Kali Ini!";
+          summaryEl.innerHTML = `Skor Akhir: <strong>${gameState.p1Score}</strong> vs <strong>${gameState.p2Score}</strong> • Jawaban Benar: <strong>${gameState.correctCount}/${gameState.questions.length}</strong> (+${earnedExp} EXP)`;
+        } else {
+          emojiEl.textContent = "🤝";
+          headingEl.textContent = "Duel Berakhir Seri!";
+          summaryEl.innerHTML = `Skor Sama Kuat: <strong>${gameState.p1Score}</strong> vs <strong>${gameState.p2Score}</strong> (+${earnedExp} EXP)`;
+        }
+      } else {
+        emojiEl.textContent = gameState.correctCount >= Math.ceil(gameState.questions.length / 2) ? "🎉" : "📚";
+        headingEl.textContent = "Penjelajahan Selesai!";
+        summaryEl.innerHTML = `Kamu menjawab benar <strong>${gameState.correctCount} dari ${gameState.questions.length}</strong> soal dan mengumpulkan total <strong>+${earnedExp} EXP</strong>!`;
+      }
+    }
+
+    function replayCurrentGame() {
+      if (gameState.lastConfig) {
+        launchArena({
+          ...gameState.lastConfig,
+          questions: getQuestionsForCategory(gameState.lastConfig.categoryKey, gameState.lastConfig.count || 6)
+        });
+      }
+    }
+
+    function exitArena() {
+      clearTimers();
+      detachRoomListener();
+      gameState.active = false;
+      switchTab(gameState.isDuel ? "duel" : "explore");
+    }
+
+    function clearTimers() {
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+      }
+      if (gameState.botTimeout) {
+        clearTimeout(gameState.botTimeout);
+        gameState.botTimeout = null;
+      }
+    }
+
+    // ==========================================
+    // 6. NAVIGASI TAB & NOTIFIKASI TOAST
+    // ==========================================
+    function switchTab(tabName) {
+      clearTimers();
+      gameState.active = false;
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) target.classList.add("active");
+    }
+
+    function showToast(message, type = "") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        toast.style.transition = "all 0.25s ease";
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    // Initialize Application
+    window.addEventListener("DOMContentLoaded", () => {
+      loadPlayer();
+      renderExploreGrid("all");
+      renderTebakGrid();
+    });
+  </script>
+</body>
+</html>
