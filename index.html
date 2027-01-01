@@ -839,6 +839,7 @@
       <div class="card">
         <div class="section-header">
           <div class="server-indicator" id="firebase-status-badge">🟡 Memeriksa koneksi Firebase...</div>
+          <span style="font-size: 0.75rem; color: var(--text-muted); margin-left: 0.5rem;">Duel v3</span>
           <h2>⚔️ Arena Duel 1vs1 Online (Lintas HP / Perangkat)</h2>
           <p>Buat kode room (contoh: <code>sd-12443</code>), atur jenis permainan &amp; timer per detik, lalu kirim kode ke temanmu untuk langsung berduel secara real-time!</p>
         </div>
@@ -1598,19 +1599,40 @@
       try {
         await requireFirebaseConnection();
         const roomRef = firebaseDb.ref(`rooms/${rawCode}`);
-        // Baca dahulu agar transaksi memakai data room yang sudah tersedia.
-        const initial = (await roomRef.once("value")).val();
-        if (!initial || !initial.host) throw new Error("Room tidak ditemukan. Minta teman membuat room baru.");
-        if (initial.status !== "waiting" || initial.guest) throw new Error("Room sudah dimulai, penuh, atau dibatalkan. Minta kode baru.");
-        if (!validRoomQuestions(initial.questions)) throw new Error("Paket soal room tidak valid. Minta teman membuat room baru.");
-        const guest = { name: player.name, avatar: player.avatar, score: 0 };
-        // Transaksi mencegah dua tamu mengambil slot yang sama. Tunggu konfirmasi server.
-        const result = await roomRef.transaction(room => {
-          if (!room || !room.host || room.status !== "waiting" || room.guest || !validRoomQuestions(room.questions)) return;
-          return { ...room, status: "playing", guest };
-        }, undefined, false);
-        if (!result.committed) throw new Error("Room sudah tidak tersedia. Minta kode baru.");
-        const roomData = result.snapshot.val();
+        // Pertahankan listener selama proses gabung supaya cache tidak dilepas
+        // setelah pembacaan satu kali. Transaksi tetap diperiksa oleh server.
+        const keepRoomCached = () => {};
+        roomRef.on("value", keepRoomCached, () => {});
+        let roomData;
+        try {
+          const initial = (await roomRef.once("value")).val();
+          if (!initial || !initial.host) throw new Error("Room tidak ditemukan. Minta teman membuat room baru.");
+          if (initial.status !== "waiting" || initial.guest) throw new Error("Room sudah dimulai, penuh, atau dibatalkan. Minta kode baru.");
+          if (!validRoomQuestions(initial.questions)) throw new Error("Paket soal room tidak valid. Minta teman membuat room baru.");
+          const guest = { name: player.name, avatar: player.avatar, score: 0 };
+          const result = await roomRef.transaction(room => {
+            // Firebase dapat memanggil callback pertama dengan null walaupun
+            // room ada di server. Jangan abort: kirim kondisi null secara
+            // kondisional agar Firebase dapat mengulang dengan data terbaru.
+            // Jika room benar-benar hilang, null tetap null (tidak dibuat ulang).
+            if (room === null) return null;
+            if (!room.host || room.status !== "waiting" || room.guest || !validRoomQuestions(room.questions)) return undefined;
+            return { ...room, status: "playing", guest };
+          }, undefined, false);
+          roomData = result.snapshot.val();
+          if (!roomData || !roomData.host) throw new Error("Room sudah tidak ditemukan. Minta teman membuat room baru.");
+          if (!result.committed) {
+            if (roomData.status !== "waiting" || roomData.guest) {
+              throw new Error("Room sudah penuh, dimulai, atau dibatalkan. Minta kode baru.");
+            }
+            throw new Error("Room masih menunggu, tetapi transaksi belum berhasil. Coba gabung kembali dengan kode yang sama.");
+          }
+          if (roomData.status !== "playing" || !roomData.guest || !validRoomQuestions(roomData.questions)) {
+            throw new Error("Server belum mengonfirmasi slot tamu. Coba gabung kembali.");
+          }
+        } finally {
+          roomRef.off("value", keepRoomCached);
+        }
         detachRoomListener();
         currentRoomCode = rawCode;
         playerRole = "guest";
