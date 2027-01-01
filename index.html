@@ -838,7 +838,7 @@
     <section id="view-duel" class="view-section">
       <div class="card">
         <div class="section-header">
-          <div class="server-indicator" id="firebase-status-badge">🟢 Server Online: game-edukasi-nida</div>
+          <div class="server-indicator" id="firebase-status-badge">🟡 Memeriksa koneksi Firebase...</div>
           <h2>⚔️ Arena Duel 1vs1 Online (Lintas HP / Perangkat)</h2>
           <p>Buat kode room (contoh: <code>sd-12443</code>), atur jenis permainan &amp; timer per detik, lalu kirim kode ke temanmu untuk langsung berduel secara real-time!</p>
         </div>
@@ -872,7 +872,7 @@
               <input type="number" id="duel-timer-input" min="5" max="90" value="10" />
             </div>
 
-            <button class="btn btn-primary" style="width: 100%;" onclick="createDuelRoom()">✨ Buat Kode Room Online</button>
+            <button class="btn btn-primary" id="btn-create-room" style="width: 100%;" onclick="createDuelRoom()">✨ Buat Kode Room Online</button>
 
             <div id="created-room-panel" style="display: none; margin-top: 1rem;">
               <div class="room-code-box">
@@ -883,10 +883,11 @@
                 </div>
               </div>
               <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <button class="btn btn-outline" style="flex: 1;" onclick="copyRoomCode()">📋 Salin Kode</button>
-                <button class="btn btn-success" style="flex: 1;" onclick="startDuelAsHost()">🚀 Mulai Lawan Bot</button>
+                <button class="btn btn-outline" id="btn-copy-room" style="flex: 1;" disabled onclick="copyRoomCode()">📋 Salin Kode</button>
+                <button class="btn btn-outline" id="btn-cancel-room" style="flex: 1;" disabled onclick="cancelDuelRoom()">Batalkan Room</button>
               </div>
             </div>
+            <button class="btn btn-success" id="btn-play-bot" style="width: 100%; margin-top: 0.75rem;" onclick="startDuelAsHost()">🤖 Latihan Lawan Bot (Offline)</button>
           </div>
 
           <!-- Gabung Room -->
@@ -902,19 +903,7 @@
                 <input type="text" id="join-code-input" placeholder="Contoh: sd-12443" style="text-transform: lowercase;" />
               </div>
 
-              <div class="form-group" style="margin-bottom: 1rem;">
-                <label for="join-fallback-mode">Mode Cadangan (Jika Kode Tidak Ditemukan):</label>
-                <select id="join-fallback-mode">
-                  <option value="tebak_matematika">Tebak Matematika</option>
-                  <option value="tebak_buah">Tebak Nama-Nama Buah</option>
-                  <option value="tebak_hewan">Tebak Nama-Nama Hewan</option>
-                  <option value="tebak_sayur">Tebak Nama-Nama Sayuran</option>
-                  <option value="tebak_antonim">Tebak Lawan Kata</option>
-                  <option value="tebak_inggris">Tebak Bahasa Inggris</option>
-                  <option value="fisika">Fisika</option>
-                  <option value="biologi">Biologi</option>
-                </select>
-              </div>
+              <p id="join-room-status" role="status" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;"></p>
             </div>
 
             <button class="btn btn-secondary" style="width: 100%;" id="btn-join-room" onclick="joinDuelRoom()">⚔️ Gabung &amp; Duel 1vs1</button>
@@ -1025,7 +1014,7 @@
             Ringkasan hasil permainan
           </p>
           <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
-            <button class="btn btn-primary" onclick="replayCurrentGame()">🔄 Main Lagi</button>
+            <button class="btn btn-primary" id="btn-replay" onclick="replayCurrentGame()">🔄 Main Lagi</button>
             <button class="btn btn-outline" onclick="exitArena()">🏠 Kembali ke Menu</button>
           </div>
         </div>
@@ -1388,6 +1377,8 @@
     // 4. LOGIKA DUEL 1VS1 ONLINE (FIREBASE REALTIME DATABASE)
     // ==========================================
     let currentRoomCode = "";
+    let roomBusy = false;
+    let roomWaiting = false;
     let playerRole = "host"; // 'host' atau 'guest'
     const BOT_OPPONENTS = [
       { name: "Raka (Kelas 5 SD)", avatar: "🐯" },
@@ -1411,87 +1402,150 @@
       }
     }
 
-    function createDuelRoom() {
-      detachRoomListener();
-      const code = generateRandomCode();
-      const mode = document.getElementById("duel-mode-select").value;
-      const timerSec = Math.max(5, Math.min(90, parseInt(document.getElementById("duel-timer-input").value, 10) || 10));
-      const selectedQuestions = getQuestionsForCategory(mode, 6);
+    function setRoomButtons() {
+      document.getElementById("btn-create-room").disabled = roomBusy || roomWaiting;
+      document.getElementById("btn-join-room").disabled = roomBusy || roomWaiting;
+      document.getElementById("btn-play-bot").disabled = roomBusy || roomWaiting;
+      document.getElementById("btn-copy-room").disabled = roomBusy || !roomWaiting;
+      document.getElementById("btn-cancel-room").disabled = roomBusy || !roomWaiting;
+    }
 
-      currentRoomCode = code;
-      playerRole = "host";
-      document.getElementById("generated-room-code").textContent = code;
+    function roomErrorMessage(error) {
+      if (String(error && (error.code || error.message)).toLowerCase().includes("permission")) {
+        return "Akses Firebase ditolak. Hubungi pengelola untuk memeriksa izin Realtime Database.";
+      }
+      return error && error.message ? error.message : "Koneksi room bermasalah.";
+    }
+
+    function requireFirebaseConnection() {
+      if (!firebaseDb) return Promise.reject(new Error("Firebase tidak dapat dimuat. Buka game di Chrome dengan internet aktif."));
+      return new Promise((resolve, reject) => {
+        const ref = firebaseDb.ref(".info/connected");
+        let timer;
+        const finish = (error) => {
+          clearTimeout(timer);
+          ref.off("value", listener);
+          if (error) reject(error); else resolve();
+        };
+        const listener = snapshot => { if (snapshot.val() === true) finish(); };
+        timer = setTimeout(() => finish(new Error("Server belum terhubung. Periksa internet dan konfigurasi Firebase.")), 8000);
+        ref.on("value", listener, finish);
+      });
+    }
+
+    function initFirebaseStatus() {
+      const badge = document.getElementById("firebase-status-badge");
+      if (!firebaseDb) {
+        badge.textContent = "🔴 Firebase tidak dapat dimuat";
+        return;
+      }
+      firebaseDb.ref(".info/connected").on("value", snapshot => {
+        badge.textContent = snapshot.val() === true ? "🟢 Terhubung ke Firebase" : "🔴 Server belum terhubung";
+      }, () => { badge.textContent = "🔴 Koneksi Firebase bermasalah"; });
+    }
+
+    function validRoomQuestions(questions) {
+      return Array.isArray(questions) && questions.length > 0 &&
+        questions.every(q => q && typeof q.q === "string" && Array.isArray(q.opts) &&
+          q.opts.length === 4 && q.opts.every(opt => typeof opt === "string") &&
+          Number.isInteger(q.a) && q.a >= 0 && q.a < q.opts.length);
+    }
+
+    async function createDuelRoom() {
+      if (roomBusy || roomWaiting) return;
+      roomBusy = true;
+      setRoomButtons();
+      const status = document.getElementById("room-status-text");
       document.getElementById("created-room-panel").style.display = "block";
-      document.getElementById("room-status-text").textContent = "⏳ Membuat room di server online...";
-
-      const roomData = {
-        code,
-        mode,
-        timerSec,
-        status: "waiting",
-        questions: selectedQuestions,
-        host: {
-          name: player.name,
-          avatar: player.avatar,
-          score: 0
-        },
-        guest: null,
-        createdAt: Date.now()
-      };
-
-      // Simpan ke localStorage sebagai cadangan
+      document.getElementById("generated-room-code").textContent = "—";
+      status.textContent = "⏳ Menghubungkan ke server...";
+      detachRoomListener();
+      currentRoomCode = "";
       try {
-        localStorage.setItem(`eduquest_room_${code}`, JSON.stringify(roomData));
-      } catch (e) {}
-
-      if (firebaseDb) {
-        activeRoomRef = firebaseDb.ref(`rooms/${code}`);
-        activeRoomRef.set(roomData)
-          .then(() => {
-            document.getElementById("room-status-text").textContent = "✅ Room aktif online! Bagikan kode ini ke temanmu (otomatis mulai saat teman masuk).";
-            showToast(`🌐 Room online ${code} siap!`);
-          })
-          .catch((err) => {
-            console.warn("Firebase write error:", err);
-            document.getElementById("room-status-text").textContent = "⚠️ Pastikan Realtime Database di Firebase sudah diaktifkan (Test Mode).";
-          });
-
-        // Dengarkan perubahan room secara real-time
-        activeRoomRef.on("value", (snapshot) => {
+        await requireFirebaseConnection();
+        const mode = document.getElementById("duel-mode-select").value;
+        const timerSec = Math.max(5, Math.min(90, parseInt(document.getElementById("duel-timer-input").value, 10) || 10));
+        const questions = getQuestionsForCategory(mode, 6);
+        let roomRef, roomData, result;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const code = generateRandomCode();
+          roomRef = firebaseDb.ref(`rooms/${code}`);
+          roomData = {
+            code, mode, timerSec, status: "waiting", questions,
+            host: { name: player.name, avatar: player.avatar, score: 0 },
+            createdAt: Date.now()
+          };
+          result = await roomRef.transaction(current => current === null ? roomData : undefined, undefined, false);
+          if (result.committed) break;
+        }
+        if (!result || !result.committed) throw new Error("Gagal mendapatkan kode unik. Coba lagi.");
+        const code = roomData.code;
+        currentRoomCode = code;
+        playerRole = "host";
+        roomWaiting = true;
+        activeRoomRef = roomRef;
+        document.getElementById("generated-room-code").textContent = code;
+        status.textContent = "✅ Room siap online. Bagikan kode dan tunggu teman. Permainan mulai otomatis.";
+        showToast(`🌐 Room online ${code} siap!`);
+        roomRef.on("value", snapshot => {
           const val = snapshot.val();
-          if (!val) return;
-
-          // Jika tamu baru saja bergabung saat host masih menunggu di lobi
-          if (val.status === "playing" && val.guest && !gameState.active && playerRole === "host") {
-            document.getElementById("room-status-text").textContent = `🎉 ${val.guest.name} bergabung! Memulai duel...`;
+          if (activeRoomRef !== roomRef || !val) return;
+          if (roomWaiting && val.status === "playing" && val.guest && validRoomQuestions(val.questions)) {
+            roomWaiting = false;
+            status.textContent = `🎉 ${val.guest.name} bergabung!`;
+            document.getElementById("created-room-panel").style.display = "none";
+            setRoomButtons();
             startDuelGame({
-              roomCode: code,
-              mode: val.mode,
-              timerSec: val.timerSec,
-              questions: val.questions || selectedQuestions,
-              opponentName: val.guest.name,
-              opponentAvatar: val.guest.avatar,
-              isOnlineSync: true,
-              role: "host"
+              roomCode: code, mode: val.mode, timerSec: val.timerSec,
+              questions: val.questions, opponentName: val.guest.name,
+              opponentAvatar: val.guest.avatar, isOnlineSync: true, role: "host"
             });
           }
-
-          // Sinkronisasi skor lawan selama pertandingan berlangsung
-          if (gameState.active && gameState.isDuel && gameState.isOnlineSync) {
-            const opponentData = playerRole === "host" ? val.guest : val.host;
-            if (opponentData && typeof opponentData.score === "number") {
-              gameState.p2Score = opponentData.score;
-              document.getElementById("duel-p2-score").textContent = gameState.p2Score;
-            }
+          if (gameState.active && gameState.isOnlineSync && gameState.roomCode === code && val.guest) {
+            gameState.p2Score = val.guest.score || 0;
+            document.getElementById("duel-p2-score").textContent = gameState.p2Score;
           }
+        }, error => {
+          status.textContent = roomErrorMessage(error);
+          roomWaiting = false;
+          detachRoomListener();
+          setRoomButtons();
         });
-      } else {
-        document.getElementById("room-status-text").textContent = "Room lokal siap! Klik Mulai untuk bermain.";
+      } catch (error) {
+        status.textContent = "⚠️ " + roomErrorMessage(error);
+        showToast(status.textContent);
+        currentRoomCode = "";
+      } finally {
+        roomBusy = false;
+        setRoomButtons();
+      }
+    }
+
+    async function cancelDuelRoom() {
+      if (!roomWaiting || roomBusy || !activeRoomRef) return;
+      roomBusy = true;
+      setRoomButtons();
+      const ref = activeRoomRef;
+      try {
+        const result = await ref.transaction(room =>
+          room && room.status === "waiting" ? { ...room, status: "cancelled" } : undefined,
+          undefined, false);
+        if (result.committed) {
+          roomWaiting = false;
+          detachRoomListener();
+          currentRoomCode = "";
+          document.getElementById("created-room-panel").style.display = "none";
+        }
+      } catch (error) {
+        showToast("⚠️ " + roomErrorMessage(error));
+      } finally {
+        roomBusy = false;
+        setRoomButtons();
       }
     }
 
     function copyRoomCode() {
-      if (!currentRoomCode) return;
+      if (!currentRoomCode || !roomWaiting) return;
       const tempInput = document.createElement("input");
       tempInput.value = currentRoomCode;
       document.body.appendChild(tempInput);
@@ -1506,14 +1560,14 @@
     }
 
     function startDuelAsHost() {
-      if (!currentRoomCode) return;
+      if (roomBusy || roomWaiting) return;
       detachRoomListener();
       const mode = document.getElementById("duel-mode-select").value;
       const timerSec = Math.max(5, Math.min(90, parseInt(document.getElementById("duel-timer-input").value, 10) || 10));
       const bot = BOT_OPPONENTS[Math.floor(Math.random() * BOT_OPPONENTS.length)];
 
       startDuelGame({
-        roomCode: currentRoomCode,
+        roomCode: "latihan",
         mode,
         timerSec,
         questions: getQuestionsForCategory(mode, 6),
@@ -1524,102 +1578,66 @@
       });
     }
 
-    function joinDuelRoom() {
-      const rawCode = document.getElementById("join-code-input").value.trim().toLowerCase();
-      if (!rawCode) {
-        showToast("⚠️ Masukkan kode room terlebih dahulu (contoh: sd-12443).");
+    async function joinDuelRoom() {
+      if (roomBusy || roomWaiting) return;
+      const input = document.getElementById("join-code-input");
+      let rawCode = input.value.trim().toLowerCase().replace(/\s+/g, "");
+      if (/^\d{5}$/.test(rawCode)) rawCode = "sd-" + rawCode;
+      if (/^sd\d{5}$/.test(rawCode)) rawCode = "sd-" + rawCode.slice(2);
+      const status = document.getElementById("join-room-status");
+      if (!/^sd-\d{5}$/.test(rawCode)) {
+        status.textContent = "⚠️ Masukkan kode room yang benar, contoh sd-12443.";
         return;
       }
-
+      input.value = rawCode;
+      roomBusy = true;
+      setRoomButtons();
       const btnJoin = document.getElementById("btn-join-room");
-      btnJoin.disabled = true;
       btnJoin.textContent = "⏳ Menghubungkan ke Room...";
-
-      if (firebaseDb) {
-        const roomRef = firebaseDb.ref(`rooms/${rawCode}`);
-        roomRef.once("value")
-          .then((snapshot) => {
-            btnJoin.disabled = false;
-            btnJoin.textContent = "⚔️ Gabung & Duel 1vs1";
-            const roomData = snapshot.val();
-
-            if (roomData && roomData.host) {
-              currentRoomCode = rawCode;
-              playerRole = "guest";
-              activeRoomRef = roomRef;
-
-              const guestInfo = {
-                name: player.name,
-                avatar: player.avatar,
-                score: 0
-              };
-
-              // Update status room menjadi playing agar host otomatis mulai bersama
-              roomRef.update({
-                status: "playing",
-                guest: guestInfo
-              });
-
-              // Dengarkan skor host secara real-time
-              activeRoomRef.on("value", (snap) => {
-                const updated = snap.val();
-                if (!updated) return;
-                if (gameState.active && gameState.isDuel && gameState.isOnlineSync && updated.host) {
-                  gameState.p2Score = updated.host.score || 0;
-                  document.getElementById("duel-p2-score").textContent = gameState.p2Score;
-                }
-              });
-
-              showToast(`🎉 Berhasil masuk room ${rawCode}!`);
-              startDuelGame({
-                roomCode: rawCode,
-                mode: roomData.mode,
-                timerSec: roomData.timerSec || 10,
-                questions: roomData.questions || getQuestionsForCategory(roomData.mode, 6),
-                opponentName: roomData.host.name,
-                opponentAvatar: roomData.host.avatar,
-                isOnlineSync: true,
-                role: "guest"
-              });
-            } else {
-              fallbackLocalOrBotJoin(rawCode);
-            }
-          })
-          .catch(() => {
-            btnJoin.disabled = false;
-            btnJoin.textContent = "⚔️ Gabung & Duel 1vs1";
-            fallbackLocalOrBotJoin(rawCode);
-          });
-      } else {
-        btnJoin.disabled = false;
-        btnJoin.textContent = "⚔️ Gabung & Duel 1vs1";
-        fallbackLocalOrBotJoin(rawCode);
-      }
-    }
-
-    function fallbackLocalOrBotJoin(rawCode) {
-      let localRoom = null;
+      status.textContent = "Mencari room teman di server...";
       try {
-        const stored = localStorage.getItem(`eduquest_room_${rawCode}`);
-        if (stored) localRoom = JSON.parse(stored);
-      } catch (e) {}
-
-      const fallbackMode = document.getElementById("join-fallback-mode").value;
-      const mode = localRoom ? localRoom.mode : fallbackMode;
-      const timerSec = localRoom ? localRoom.timerSec : 12;
-      const bot = BOT_OPPONENTS[Math.floor(Math.random() * BOT_OPPONENTS.length)];
-
-      showToast(`⚔️ Masuk arena ${rawCode} melawan ${localRoom ? localRoom.host.name : bot.name}!`);
-      startDuelGame({
-        roomCode: rawCode,
-        mode,
-        timerSec,
-        questions: localRoom && localRoom.questions ? localRoom.questions : getQuestionsForCategory(mode, 6),
-        opponentName: localRoom ? localRoom.host.name : bot.name,
-        opponentAvatar: localRoom ? localRoom.host.avatar : bot.avatar,
-        isOnlineSync: false,
-        role: "guest"
-      });
+        await requireFirebaseConnection();
+        const roomRef = firebaseDb.ref(`rooms/${rawCode}`);
+        // Baca dahulu agar transaksi memakai data room yang sudah tersedia.
+        const initial = (await roomRef.once("value")).val();
+        if (!initial || !initial.host) throw new Error("Room tidak ditemukan. Minta teman membuat room baru.");
+        if (initial.status !== "waiting" || initial.guest) throw new Error("Room sudah dimulai, penuh, atau dibatalkan. Minta kode baru.");
+        if (!validRoomQuestions(initial.questions)) throw new Error("Paket soal room tidak valid. Minta teman membuat room baru.");
+        const guest = { name: player.name, avatar: player.avatar, score: 0 };
+        // Transaksi mencegah dua tamu mengambil slot yang sama. Tunggu konfirmasi server.
+        const result = await roomRef.transaction(room => {
+          if (!room || !room.host || room.status !== "waiting" || room.guest || !validRoomQuestions(room.questions)) return;
+          return { ...room, status: "playing", guest };
+        }, undefined, false);
+        if (!result.committed) throw new Error("Room sudah tidak tersedia. Minta kode baru.");
+        const roomData = result.snapshot.val();
+        detachRoomListener();
+        currentRoomCode = rawCode;
+        playerRole = "guest";
+        activeRoomRef = roomRef;
+        status.textContent = "✅ Berhasil bergabung dengan " + roomData.host.name;
+        showToast(status.textContent);
+        startDuelGame({
+          roomCode: rawCode, mode: roomData.mode, timerSec: roomData.timerSec || 10,
+          questions: roomData.questions, opponentName: roomData.host.name,
+          opponentAvatar: roomData.host.avatar, isOnlineSync: true, role: "guest"
+        });
+        roomRef.on("value", snapshot => {
+          const updated = snapshot.val();
+          if (activeRoomRef === roomRef && gameState.active && gameState.isOnlineSync &&
+              gameState.roomCode === rawCode && updated && updated.host) {
+            gameState.p2Score = updated.host.score || 0;
+            document.getElementById("duel-p2-score").textContent = gameState.p2Score;
+          }
+        }, error => showToast("⚠️ " + roomErrorMessage(error)));
+      } catch (error) {
+        status.textContent = "⚠️ " + roomErrorMessage(error);
+        showToast(status.textContent);
+      } finally {
+        btnJoin.textContent = "⚔️ Gabung & Duel 1vs1";
+        roomBusy = false;
+        setRoomButtons();
+      }
     }
 
     // ==========================================
@@ -1931,6 +1949,7 @@
       document.getElementById("arena-gameplay").style.display = "none";
       document.getElementById("arena-result").style.display = "block";
 
+      document.getElementById("btn-replay").textContent = gameState.isOnlineSync ? "🔄 Room Baru" : "🔄 Main Lagi";
       const earnedExp = gameState.correctCount * 50;
       const emojiEl = document.getElementById("result-emoji");
       const headingEl = document.getElementById("result-heading");
@@ -1958,6 +1977,11 @@
     }
 
     function replayCurrentGame() {
+      if (gameState.isOnlineSync) {
+        exitArena();
+        showToast("Buat room baru atau masukkan kode baru untuk duel berikutnya.");
+        return;
+      }
       if (gameState.lastConfig) {
         launchArena({
           ...gameState.lastConfig,
@@ -2016,6 +2040,8 @@
     // Initialize Application
     window.addEventListener("DOMContentLoaded", () => {
       loadPlayer();
+      initFirebaseStatus();
+      setRoomButtons();
       renderExploreGrid("all");
       renderTebakGrid();
     });
